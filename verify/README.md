@@ -1,18 +1,13 @@
-# Verifying your run against the author's run
+# Output Verification
 
-`expected_outputs.sha256` holds the SHA-256 checksums of every result table (`tables/*.csv`, including the
-values plotted in each figure) and every processed data file (`data/processed/*.csv`) from the author's run.
+`expected_outputs.sha256` contains SHA-256 checksums of the reference CSV outputs in `tables/` and `data/processed/`.
 
-`run_all.sh` checks them automatically at the end. To check by hand, from the project root:
+To verify reproduced outputs, run the following command from the repository root using Git Bash or Linux:
 
 ```bash
-sha256sum -c verify/expected_outputs.sha256          # Linux
-shasum -a 256 -c verify/expected_outputs.sha256      # macOS
+sha256sum -c verify/expected_outputs.sha256
 ```
 
-Every line should end in `OK`. Figures (PDF/PNG) are not checksummed: their bytes also depend on the installed
-fonts and on file timestamps. Their content is covered by the `tables/<figure>_values.csv` files, which are.
+Exact matches depend on the raw dataset, random seed, package versions and execution environment. Differences in numerical precision or CSV formatting may produce different checksums.
 
-Requirements for an exact match: the same raw file (`data/raw/CHECKSUM.sha256`), seed 2026 (set in the code),
-and package versions close to those listed in the README; a different `psych` or pandas version can change the
-last decimals of some estimates.
+PDF and PNG figures are excluded because their file contents may vary across operating systems and fonts.

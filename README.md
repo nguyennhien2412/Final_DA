@@ -10,9 +10,11 @@ This study investigates whether developers' perceived AI usefulness across seven
 
 The analysis addresses three research questions:
 
-- **RQ1 — Explore & Describe:** Explore task-specific usefulness ratings, "Not applicable" response rates and correlations.
+- **RQ1 — Explore & Describe:** Examine task-specific usefulness ratings, "Not applicable" response rates and associations across tasks.
 - **RQ2 — Apply & Validate:** Identify latent dimensions using ordinal Exploratory Factor Analysis (EFA) and evaluate the stability of the retained factor structure.
 - **RQ3 — Explain & Compare:** Examine associations between estimated factor scores, AI coding-assistant usage frequency and trust in AI output.
+
+The study focuses on self-reported perceptions rather than objective AI effectiveness. Findings are exploratory, and associations are interpreted as non-causal.
 
 ## 2. Dataset
 
@@ -22,80 +24,89 @@ Source: [2026 Stack Overflow Developer Survey](https://survey.stackoverflow.co/)
 - Eligible analytic sample: 10,091 respondents.
 - Complete-case EFA sample: 6,534 respondents.
 
-The raw survey data and questionnaire schema are located in `data/raw/`.
+Before running the analysis, ensure that the following files are available in `data/raw/`:
 
-## 3. Source Code
+- `survey_results_public.csv`
+- `survey_results_schema.csv`
 
-| File                               | Purpose                                               |
-| ---------------------------------- | ----------------------------------------------------- |
-| `notebooks/01_profiling_eda.ipynb` | Data profiling, preparation and EDA (RQ1)             |
-| `R/00_install_packages.R`          | Install required R packages                           |
-| `R/02_efa.R`                       | Ordinal EFA, validation and factor scoring (RQ2)      |
-| `R/02_efa.Rmd`                     | R Markdown report for RQ2                             |
-| `R/03_rq3.R`                       | Factor-score associations with AI use and trust (RQ3) |
-| `R/03_rq3.Rmd`                     | R Markdown report for RQ3                             |
-| `R/figstyle.R`                     | Shared R visualisation settings                       |
-| `src/figstyle.py`                  | Shared Python visualisation settings                  |
+The raw response file is not included in the GitHub repository due to GitHub's file size limit. Download it from the original survey website and place it in `data/raw/`.
+
+## 3. Requirements
+
+- Python and Jupyter Notebook
+- R and RStudio
+- Python packages listed in `requirements.txt`
+- R packages specified in `R/00_install_packages.R`
 
 ## 4. How to Reproduce
 
-### Requirements
-
-- Python ≥ 3.11
-- R ≥ 4.3
-- Jupyter Notebook
-- Pandoc (for R Markdown rendering)
-- Bash (Git Bash or WSL on Windows)
+Execute the following steps in order.
 
 ### Step 1 — Install dependencies
 
-From the repository root, run:
+From the repository root, install the Python packages:
 
 ```bash
-pip install -r requirements.txt
-Rscript R/00_install_packages.R
+python -m pip install -r requirements.txt
 ```
 
-### Step 2 — Execute the analysis
+Open RStudio and set the working directory to the repository root using **Session → Set Working Directory → Choose Directory**.
 
-**Option A: Run the complete pipeline**
+Install the required R packages:
+
+```r
+source("R/00_install_packages.R")
+```
+
+### Step 2 — Data Profiling, Preparation and EDA (RQ1)
+
+Open the following notebook in Jupyter Notebook:
+
+```text
+notebooks/01_profiling_eda.ipynb
+```
+
+Restart the kernel and run all cells sequentially.
+
+### Step 3 — Ordinal EFA and Validation (RQ2)
+
+Restart the R session in RStudio, ensure that the working directory is the repository root, and execute:
+
+```r
+source("R/02_efa.R")
+```
+
+This stage performs ordinal EFA, factor retention, sensitivity analyses and factor scoring.
+
+### Step 4 — Factor-Score Associations (RQ3)
+
+In RStudio, execute:
+
+```r
+source("R/03_rq3.R")
+```
+
+This stage examines associations between estimated factor scores, AI coding-assistant usage frequency and trust in AI output.
+
+### Step 5 — Verify the Results
+
+Open Git Bash or a compatible terminal from the repository root:
 
 ```bash
-bash run_all.sh
+sha256sum -c verify/expected_outputs.sha256
 ```
 
-This executes the Python notebook and renders the R Markdown reports in sequence.
+The checksums compare the generated CSV files with the reference outputs. Exact matches may depend on package versions, operating systems and numerical precision.
 
-**Option B: Run each stage separately**
+## 5. Generated Outputs
 
-Stage 1 — Data profiling, preparation and EDA:
-
-```bash
-cd notebooks
-jupyter nbconvert --to notebook --execute --inplace 01_profiling_eda.ipynb
-cd ..
-```
-
-Stage 2 — Ordinal EFA, validation and factor scoring:
-
-```bash
-Rscript R/02_efa.R
-```
-
-Stage 3 — Associations with AI usage and trust:
-
-```bash
-Rscript R/03_rq3.R
-```
-
-The reported research results were generated using the standalone R scripts. Alternatively, the corresponding `.Rmd` files can be rendered using RStudio.
-
-### Step 3 — Review the outputs
-
-| Directory         | Generated outputs                                |
+| Directory         | Contents                                         |
 | ----------------- | ------------------------------------------------ |
 | `data/processed/` | Analytic dataset, codebook and factor scores     |
 | `figures/`        | Research visualisations in PDF and PNG formats   |
 | `tables/`         | Statistical results and underlying figure values |
+| `verify/`         | Reference output checksums                       |
 
-Randomised analyses use seed `2026`. All analytical stages should be executed in sequence.
+The `.Rmd` files are supplementary analysis reports. The standalone `.R` scripts are the primary scripts used to generate the reported R results.
+
+All randomised analyses use seed `2026`.
