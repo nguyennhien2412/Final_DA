@@ -1,0 +1,11 @@
+step,n,excluded,label,panel,group,Monthly or less,Weekly,Daily,n valid,n group,daily % of whole group
+All survey responses,30903.0,0.0,All survey responses,a,,,,,,,
+Rated ≥1 task in AIImpact,12734.0,18169.0,Rated ≥ 1 task,a,,,,,,,
+Uses AI tools at work (AISelect),12651.0,83.0,Uses AI at work,a,,,,,,,
+Employed or self-employed,10788.0,1863.0,Employed or self-employed,a,,,,,,,
+Creates code (analytic sample),10091.0,697.0,Creates code (analytic sample),a,,,,,,,
+All 7 tasks rated on the scale (EFA sample),6534.0,3557.0,All 7 tasks rated (EFA sample),a,,,,,,,
+,,,,b,"EFA sample
+(all 7 rated)",3.3918942424769525,15.515741868150984,81.09236388937207,5749.0,6534.0,71.34986225895317
+,,,,b,"Excluded
+(≥ 1 task missing)",7.590132827324478,25.654648956356734,66.7552182163188,2635.0,3557.0,49.45178521225752

@@ -1,0 +1,71 @@
+type,k,series,eig,part,model,row,col,resid
+Components,1,Observed,4.075897483261877,a: parallel analysis,NA,NA,NA,NA
+Components,1,Random data,1.044042766537578,a: parallel analysis,NA,NA,NA,NA
+Components,2,Observed,0.7929716167927522,a: parallel analysis,NA,NA,NA,NA
+Components,2,Random data,1.027937264496815,a: parallel analysis,NA,NA,NA,NA
+Components,3,Observed,0.5522413327834467,a: parallel analysis,NA,NA,NA,NA
+Components,3,Random data,1.0127852605972567,a: parallel analysis,NA,NA,NA,NA
+Components,4,Observed,0.44248588089984825,a: parallel analysis,NA,NA,NA,NA
+Components,4,Random data,0.9991601602556437,a: parallel analysis,NA,NA,NA,NA
+Components,5,Observed,0.4286231337963077,a: parallel analysis,NA,NA,NA,NA
+Components,5,Random data,0.9879138470299188,a: parallel analysis,NA,NA,NA,NA
+Components,6,Observed,0.3889074013606934,a: parallel analysis,NA,NA,NA,NA
+Components,6,Random data,0.9734786137649168,a: parallel analysis,NA,NA,NA,NA
+Components,7,Observed,0.31887315110507336,a: parallel analysis,NA,NA,NA,NA
+Components,7,Random data,0.9546820873178707,a: parallel analysis,NA,NA,NA,NA
+Common factors,1,Observed,3.596000338543027,a: parallel analysis,NA,NA,NA,NA
+Common factors,1,Random data,0.30926615622433684,a: parallel analysis,NA,NA,NA,NA
+Common factors,2,Observed,0.2811772450041997,a: parallel analysis,NA,NA,NA,NA
+Common factors,2,Random data,0.03176459922871909,a: parallel analysis,NA,NA,NA,NA
+Common factors,3,Observed,0.05452935307256779,a: parallel analysis,NA,NA,NA,NA
+Common factors,3,Random data,0.018505663235479617,a: parallel analysis,NA,NA,NA,NA
+Common factors,4,Observed,-0.017632711345136637,a: parallel analysis,NA,NA,NA,NA
+Common factors,4,Random data,0.006149931715418827,a: parallel analysis,NA,NA,NA,NA
+Common factors,5,Observed,-0.04351598929271114,a: parallel analysis,NA,NA,NA,NA
+Common factors,5,Random data,-0.005155322583801526,a: parallel analysis,NA,NA,NA,NA
+Common factors,6,Observed,-0.12900810451246086,a: parallel analysis,NA,NA,NA,NA
+Common factors,6,Random data,-0.01749237323274391,a: parallel analysis,NA,NA,NA,NA
+Common factors,7,Observed,-0.14554963480218702,a: parallel analysis,NA,NA,NA,NA
+Common factors,7,Random data,-0.03377751531514564,a: parallel analysis,NA,NA,NA,NA
+NA,NA,NA,NA,b: residuals,1 factor · RMSR = .038,implementation,debugging,0.0915959877269763
+NA,NA,NA,NA,b: residuals,1 factor · RMSR = .038,review,debugging,0.08811516609544767
+NA,NA,NA,NA,b: residuals,1 factor · RMSR = .038,architecture,debugging,-0.00737180591540787
+NA,NA,NA,NA,b: residuals,1 factor · RMSR = .038,design,debugging,-0.062078249159171206
+NA,NA,NA,NA,b: residuals,1 factor · RMSR = .038,documentation,debugging,-0.04791824648067672
+NA,NA,NA,NA,b: residuals,1 factor · RMSR = .038,communication,debugging,-0.08578921064790429
+NA,NA,NA,NA,b: residuals,1 factor · RMSR = .038,review,implementation,0.012107732338568766
+NA,NA,NA,NA,b: residuals,1 factor · RMSR = .038,architecture,implementation,-0.002777682907907031
+NA,NA,NA,NA,b: residuals,1 factor · RMSR = .038,design,implementation,0.004294158907537371
+NA,NA,NA,NA,b: residuals,1 factor · RMSR = .038,documentation,implementation,-0.037753363192639
+NA,NA,NA,NA,b: residuals,1 factor · RMSR = .038,communication,implementation,-0.07724831190001857
+NA,NA,NA,NA,b: residuals,1 factor · RMSR = .038,architecture,review,-0.021056052842486572
+NA,NA,NA,NA,b: residuals,1 factor · RMSR = .038,design,review,-0.04146273712049764
+NA,NA,NA,NA,b: residuals,1 factor · RMSR = .038,documentation,review,-0.020899577676268988
+NA,NA,NA,NA,b: residuals,1 factor · RMSR = .038,communication,review,-0.022087620110078587
+NA,NA,NA,NA,b: residuals,1 factor · RMSR = .038,design,architecture,0.03185590976896713
+NA,NA,NA,NA,b: residuals,1 factor · RMSR = .038,documentation,architecture,-0.007054622439360281
+NA,NA,NA,NA,b: residuals,1 factor · RMSR = .038,communication,architecture,0.009482529050460708
+NA,NA,NA,NA,b: residuals,1 factor · RMSR = .038,documentation,design,0.009245971603525027
+NA,NA,NA,NA,b: residuals,1 factor · RMSR = .038,communication,design,0.06512708776901566
+NA,NA,NA,NA,b: residuals,1 factor · RMSR = .038,communication,documentation,0.12321143525214495
+NA,NA,NA,NA,b: residuals,2 factors · RMSR = .013,implementation,debugging,-0.0031759614791946333
+NA,NA,NA,NA,b: residuals,2 factors · RMSR = .013,review,debugging,0.022115002144589724
+NA,NA,NA,NA,b: residuals,2 factors · RMSR = .013,architecture,debugging,-0.010243142832333407
+NA,NA,NA,NA,b: residuals,2 factors · RMSR = .013,design,debugging,-0.028689158408885085
+NA,NA,NA,NA,b: residuals,2 factors · RMSR = .013,documentation,debugging,0.0060816197875785405
+NA,NA,NA,NA,b: residuals,2 factors · RMSR = .013,communication,debugging,0.013846647185405292
+NA,NA,NA,NA,b: residuals,2 factors · RMSR = .013,review,implementation,-0.016545590537500376
+NA,NA,NA,NA,b: residuals,2 factors · RMSR = .013,architecture,implementation,0.007727742730016307
+NA,NA,NA,NA,b: residuals,2 factors · RMSR = .013,design,implementation,0.03310399745396286
+NA,NA,NA,NA,b: residuals,2 factors · RMSR = .013,documentation,implementation,4.945410955131679e-4
+NA,NA,NA,NA,b: residuals,2 factors · RMSR = .013,communication,implementation,-0.021415291712986728
+NA,NA,NA,NA,b: residuals,2 factors · RMSR = .013,architecture,review,-0.00832997480486486
+NA,NA,NA,NA,b: residuals,2 factors · RMSR = .013,design,review,-0.017706092745490398
+NA,NA,NA,NA,b: residuals,2 factors · RMSR = .013,documentation,review,0.007859360907928659
+NA,NA,NA,NA,b: residuals,2 factors · RMSR = .013,communication,review,0.013833258227905931
+NA,NA,NA,NA,b: residuals,2 factors · RMSR = .013,design,architecture,0.03680890118766966
+NA,NA,NA,NA,b: residuals,2 factors · RMSR = .013,documentation,architecture,-0.009858607678483566
+NA,NA,NA,NA,b: residuals,2 factors · RMSR = .013,communication,architecture,-0.01583788679492626
+NA,NA,NA,NA,b: residuals,2 factors · RMSR = .013,documentation,design,-0.021370164849675966
+NA,NA,NA,NA,b: residuals,2 factors · RMSR = .013,communication,design,-0.005641078859689674
+NA,NA,NA,NA,b: residuals,2 factors · RMSR = .013,communication,documentation,0.01689163868833299

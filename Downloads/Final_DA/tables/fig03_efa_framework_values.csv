@@ -1,0 +1,11 @@
+a,b,observed,implied,residual,pair,part,item,F1,F2
+implementation,debugging,0.6555358906411868,0.5639399029142105,0.0915959877269763,Impl. – Debug.,c: worked example,NA,NA,NA
+communication,documentation,0.5704890880505037,0.44727765279835874,0.12321143525214495,Comm. – Docs,c: worked example,NA,NA,NA
+debugging,communication,0.37165203563062976,0.45744124627853405,-0.08578921064790429,Debug. – Comm.,c: worked example,NA,NA,NA
+NA,NA,NA,NA,NA,NA,a: output loadings,debugging,0.8867454068552039,-0.0948479635659259
+NA,NA,NA,NA,NA,NA,a: output loadings,implementation,0.7302832229852507,0.11419059659673564
+NA,NA,NA,NA,NA,NA,a: output loadings,review,0.615261923984922,0.17077902627092842
+NA,NA,NA,NA,NA,NA,a: output loadings,architecture,0.41374977316427547,0.39000250215710286
+NA,NA,NA,NA,NA,NA,a: output loadings,design,0.24311842882748788,0.5066545464531741
+NA,NA,NA,NA,NA,NA,a: output loadings,documentation,0.16419706142537338,0.6178590059544433
+NA,NA,NA,NA,NA,NA,a: output loadings,communication,-0.07774943005475854,0.8203466684909859

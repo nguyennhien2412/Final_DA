@@ -1,0 +1,85 @@
+variant,task,factor,loading
+Main solution,Design,F1,0.24311963416756355
+Main solution,Design,F2,0.506654415222296
+Main solution,Implementation,F1,0.7302809808279744
+Main solution,Implementation,F2,0.11419422804210139
+Main solution,Review,F1,0.615260345555122
+Main solution,Review,F2,0.170781872495752
+Main solution,Debugging/refactoring,F1,0.8867417118289547
+Main solution,Debugging/refactoring,F2,-0.09484288633444865
+Main solution,Documentation,F1,0.1641990236110305
+Main solution,Documentation,F2,0.6178581289716456
+Main solution,Architecture exploration,F1,0.4137498576738923
+Main solution,Architecture exploration,F2,0.39000362930751614
+Main solution,Communication,F1,-0.07774572415490433
+Main solution,Communication,F2,0.8203439011468903
+Random half A,Design,F1,0.2840654122208085
+Random half A,Design,F2,0.46313332196582324
+Random half A,Implementation,F1,0.7860706774807653
+Random half A,Implementation,F2,0.05025443317162476
+Random half A,Review,F1,0.6285280612241773
+Random half A,Review,F2,0.15184516274296597
+Random half A,Debugging/refactoring,F1,0.8627878129327451
+Random half A,Debugging/refactoring,F2,-0.09076617309693169
+Random half A,Documentation,F1,0.19431082938755323
+Random half A,Documentation,F2,0.5990022402903803
+Random half A,Architecture exploration,F1,0.45520473382102933
+Random half A,Architecture exploration,F2,0.3389682147801912
+Random half A,Communication,F1,-0.06796878624431407
+Random half A,Communication,F2,0.8297017491163345
+Random half B,Design,F1,0.19349900913867119
+Random half B,Design,F2,0.5572965447477508
+Random half B,Implementation,F1,0.6608697287626206
+Random half B,Implementation,F2,0.1927078816624993
+Random half B,Review,F1,0.590293625305982
+Random half B,Review,F2,0.20408751610489173
+Random half B,Debugging/refactoring,F1,0.9041436178345441
+Random half B,Debugging/refactoring,F2,-0.085598126062022
+Random half B,Documentation,F1,0.12925141186999545
+Random half B,Documentation,F2,0.640431812397685
+Random half B,Architecture exploration,F1,0.3605780799387597
+Random half B,Architecture exploration,F2,0.45188938768551584
+Random half B,Communication,F1,-0.09178479718716331
+Random half B,Communication,F2,0.8145054446638015
+Uniform responses removed,Design,F1,0.24397919714009392
+Uniform responses removed,Design,F2,0.40588169523282003
+Uniform responses removed,Implementation,F1,0.700098544352211
+Uniform responses removed,Implementation,F2,0.11049222932926969
+Uniform responses removed,Review,F1,0.5876469079491067
+Uniform responses removed,Review,F2,0.1255109208378526
+Uniform responses removed,Debugging/refactoring,F1,0.8329396211777572
+Uniform responses removed,Debugging/refactoring,F2,-0.10210532498992386
+Uniform responses removed,Documentation,F1,0.11924898478584539
+Uniform responses removed,Documentation,F2,0.630732912482225
+Uniform responses removed,Architecture exploration,F1,0.40394471922914066
+Uniform responses removed,Architecture exploration,F2,0.33210140655880294
+Uniform responses removed,Communication,F1,-0.08140866001925601
+Uniform responses removed,Communication,F2,0.712201213801704
+'No strong opinion' as missing,Design,F1,0.40714961742847966
+'No strong opinion' as missing,Design,F2,0.44496117839361654
+'No strong opinion' as missing,Implementation,F1,0.8260321184186934
+'No strong opinion' as missing,Implementation,F2,0.08287901225563554
+'No strong opinion' as missing,Review,F1,0.6645042512779831
+'No strong opinion' as missing,Review,F2,0.21855367798416014
+'No strong opinion' as missing,Debugging/refactoring,F1,0.9759483921483804
+'No strong opinion' as missing,Debugging/refactoring,F2,-0.11375174395284482
+'No strong opinion' as missing,Documentation,F1,0.3484985668335908
+'No strong opinion' as missing,Documentation,F2,0.5547604091603011
+'No strong opinion' as missing,Architecture exploration,F1,0.5260366335817265
+'No strong opinion' as missing,Architecture exploration,F2,0.39703199353246077
+'No strong opinion' as missing,Communication,F1,-0.026739285200659824
+'No strong opinion' as missing,Communication,F2,0.8743759759949556
+"Pairwise (7,099–9,318 per pair)",Design,F1,0.2754617363865852
+"Pairwise (7,099–9,318 per pair)",Design,F2,0.46752916107890985
+"Pairwise (7,099–9,318 per pair)",Implementation,F1,0.7210751087753609
+"Pairwise (7,099–9,318 per pair)",Implementation,F2,0.10206548397306209
+"Pairwise (7,099–9,318 per pair)",Review,F1,0.614799794387649
+"Pairwise (7,099–9,318 per pair)",Review,F2,0.15129207436163059
+"Pairwise (7,099–9,318 per pair)",Debugging/refactoring,F1,0.8623444138670289
+"Pairwise (7,099–9,318 per pair)",Debugging/refactoring,F2,-0.09997685521446548
+"Pairwise (7,099–9,318 per pair)",Documentation,F1,0.16824017666101143
+"Pairwise (7,099–9,318 per pair)",Documentation,F2,0.6035348875764119
+"Pairwise (7,099–9,318 per pair)",Architecture exploration,F1,0.42824879058292364
+"Pairwise (7,099–9,318 per pair)",Architecture exploration,F2,0.36243936557107087
+"Pairwise (7,099–9,318 per pair)",Communication,F1,-0.06890407180896768
+"Pairwise (7,099–9,318 per pair)",Communication,F2,0.815744499849947

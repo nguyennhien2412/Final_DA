@@ -1,0 +1,9 @@
+variable,level,n,pct
+AI coding-assistant use,Monthly or less,395,4.71
+AI coding-assistant use,Weekly,1568,18.7
+AI coding-assistant use,Daily,6421,76.59
+Trust in AI output,Not for most tasks,1248,12.42
+Trust in AI output,Low-risk tasks only,1503,14.96
+Trust in AI output,When easily verifiable,4934,49.11
+Trust in AI output,"Many tasks, not important",1670,16.62
+Trust in AI output,Many tasks incl. important,691,6.88

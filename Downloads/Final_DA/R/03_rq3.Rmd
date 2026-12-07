@@ -1,0 +1,254 @@
+---
+title: "Stage 3 — Factor Scores, AI Use and Trust (RQ3)"
+subtitle: "One Verdict or Many? Developers' perceived AI usefulness across seven tasks"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+    df_print: kable
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, fig.align = "left",
+                      dev = "png", dpi = 150, dev.args = list(type = "cairo"))
+suppressPackageStartupMessages({
+  library(psych); library(GPArotation); library(ggplot2)
+  library(dplyr); library(tidyr); library(readr); library(patchwork)
+})
+ROOT <- if (basename(getwd()) == "R") ".." else "."
+FIG  <- file.path(ROOT, "figures"); TAB <- file.path(ROOT, "tables")
+dir.create(TAB, showWarnings = FALSE)
+# when run as a plain script (Rscript R/0x.R), print plots to a cairo device instead of the default PDF device
+if (!isTRUE(getOption("knitr.in.progress")))
+  options(device = function(...) grDevices::png(tempfile(fileext = ".png"), type = "cairo"))
+options(mc.cores = 1)   # psych::fa.parallel runs in parallel by default; one core keeps the simulation reproducible
+set.seed(2026)
+
+source(file.path(ROOT, "R", "figstyle.R"))   # journal standard shared by all figures
+```
+
+## 0. Question and data
+
+**RQ3.** How are the estimated factor scores associated with AI coding-assistant usage frequency and trust in AI output, and, if multiple factors are retained, how do these associations differ across factors?
+
+Two factors were retained in RQ2, so the second part of RQ3 applies. The results describe observational associations in the EFA sample. They are supplementary information on whether distinguishing the two dimensions may be practically informative; they are not a causal analysis, a test of discriminant validity or an independent validation of the factor structure.
+
+**Inputs and samples.** Factor scores exist for the **6,534** EFA-sample members. The usage analysis uses the **5,749** of them who answered the coding-assistant frequency item; the trust analysis uses the **6,512** who gave a trust answer other than *Not sure*.
+
+| Correlate | Measurement | Main analysis | Supplementary |
+|---|---|---|---|
+| AI coding-assistant use (`AIFreq_1`) | ordered: monthly or less < weekly < daily | Spearman ρ with each factor score, and ρ(F1) − ρ(F2) with a 95% paired bootstrap interval (2,000 resamples) | group means |
+| Trust in AI output (`AITrust`) | five answers with no order printed in the questionnaire → **categorical** | group means with 95% t-intervals and descriptive η² for each factor | Spearman ρ using the author-defined ranking |
+| AI handles complex tasks (`AIComplex`) | ordered, 5 levels | — | Spearman ρ and difference |
+
+All intervals are **conditional on the estimated factor scores**: the factor model is not re-fitted within each bootstrap resample, so uncertainty in the scores themselves is not included.
+
+```{r data}
+fs <- read_csv(file.path(ROOT, "data/processed/factor_scores.csv"), show_col_types = FALSE) |>
+  mutate(straightliner = as.logical(straightliner))
+ITEMS <- c("design", "implementation", "review", "debugging", "documentation", "architecture", "communication")
+items <- read_csv(file.path(ROOT, "data/processed/ai_usefulness_analytic.csv"), show_col_types = FALSE) |>
+  select(ResponseId, all_of(ITEMS))
+# unit-weighted scale scores (supplementary): mean of the three items that characterise each factor in RQ2
+fs <- fs |> left_join(items, by = "ResponseId") |>
+  mutate(S1_code = (debugging + implementation + review) / 3,
+         S2_context = (communication + documentation + design) / 3)
+FREQ_LAB  <- c("Monthly or less", "Weekly", "Daily")
+TRUST_LAB <- c("Not for most tasks", "Low-risk tasks only", "When easily verifiable", "Many tasks, not important", "Many tasks incl. important")
+tibble(analysis = c("factor scores", "AI coding-assistant use", "trust in AI output", "AI handles complex tasks (suppl.)"),
+       n = c(nrow(fs), sum(!is.na(fs$freq_coding_ai)), sum(!is.na(fs$trust)), sum(!is.na(fs$complex))))
+```
+
+## 1. What a factor score is (bridge from RQ2 to RQ3)
+
+The tenBerge method (Stage 2) turns the fitted model into a weight for every item on every factor (table t9). The weights are computed from the polychoric matrix the model was fitted to; `psych` applies them to the **standardised item codes** (z-scores of the 1–4 ratings in the EFA sample). Each score is therefore a weighted sum of **all seven** standardised ratings, and items that characterise the other factor receive small or negative weights. A score of **0 is the EFA-sample average**, not "not useful"; units are roughly standard deviations. Because the ratings are ordinal and the weights are applied to their codes, the scores are estimates of the latent factors, not the factors themselves.
+
+One real respondent shows the step. Selection rule (fixed in advance, re-runnable): not a uniform responder, answered both correlates, rated all three code tasks *Useful* or higher and all three context tasks *No strong opinion* or lower; take the one whose F1 score is closest to +1 (ties by ResponseId).
+
+```{r score-example}
+W <- read_csv(file.path(TAB, "t9_tenberge_weights.csv"), show_col_types = FALSE)
+Z <- scale(as.matrix(fs[, ITEMS]))                       # standardisation used by psych::factor.scores
+ex_i <- fs |> mutate(i = row_number()) |>
+  filter(!straightliner, !is.na(freq_coding_ai), !is.na(trust),
+         debugging >= 3, implementation >= 3, review >= 3, communication <= 2, documentation <= 2, design <= 2) |>
+  arrange(abs(F1_code - 1), ResponseId) |> slice(1)
+RATING <- c("Not useful", "No strong opinion", "Useful", "Very useful")
+ORDER <- c("debugging", "implementation", "review", "architecture", "design", "documentation", "communication")
+example <- W |> mutate(rating = unlist(fs[ex_i$i, item]), rating_label = RATING[rating], z = Z[ex_i$i, item],
+                       contrib_F1 = F1_code * z, contrib_F2 = F2_context * z) |>
+  rename(weight_F1 = F1_code, weight_F2 = F2_context) |>
+  arrange(match(item, ORDER)) |>
+  mutate(ResponseId = ex_i$ResponseId, F1_score = ex_i$F1_code, F2_score = ex_i$F2_context,
+         ai_use = FREQ_LAB[ex_i$freq_coding_ai], trust = TRUST_LAB[ex_i$trust],
+         pct_F1 = mean(fs$F1_code <= ex_i$F1_code) * 100, pct_F2 = mean(fs$F2_context <= ex_i$F2_context) * 100, .before = 1)
+stopifnot(abs(sum(example$contrib_F1) - ex_i$F1_code) < 1e-6, abs(sum(example$contrib_F2) - ex_i$F2_context) < 1e-6)
+write_csv(example, file.path(TAB, "t7_factor_score_example.csv"))
+example |> select(task, rating_label, z, weight_F1, weight_F2, contrib_F1, contrib_F2) |> mutate(across(where(is.double), \(x) round(x, 2)))
+cat(sprintf("Respondent %s: F1 = %+.2f (sum of 7 contributions), F2 = %+.2f\n", ex_i$ResponseId, ex_i$F1_code, ex_i$F2_context))
+```
+
+## 2. AI coding-assistant use (ordered): Spearman ρ and paired bootstrap
+
+```{r bootstrap}
+B <- 2000
+boot_diff <- function(dat, x1, x2, y) {
+  dat <- dat |> filter(!is.na(.data[[y]]), !is.na(.data[[x1]]), !is.na(.data[[x2]]))
+  a <- dat[[x1]]; b <- dat[[x2]]; v <- dat[[y]]; n <- nrow(dat)
+  r1 <- cor(a, v, method = "spearman"); r2 <- cor(b, v, method = "spearman")
+  bs <- replicate(B, { i <- sample.int(n, replace = TRUE)
+    c(cor(a[i], v[i], method = "spearman"), cor(b[i], v[i], method = "spearman")) })
+  q <- function(x) quantile(x, c(.025, .975), names = FALSE)
+  tibble(n = n, rho_F1 = r1, F1_lo = q(bs[1, ])[1], F1_hi = q(bs[1, ])[2],
+         rho_F2 = r2, F2_lo = q(bs[2, ])[1], F2_hi = q(bs[2, ])[2],
+         diff = r1 - r2, diff_lo = q(bs[1, ] - bs[2, ])[1], diff_hi = q(bs[1, ] - bs[2, ])[2])
+}
+set.seed(2026)
+no_sl <- filter(fs, !straightliner)
+res <- bind_rows(
+  boot_diff(fs, "F1_code", "F2_context", "freq_coding_ai") |> mutate(role = "Main", correlate = "AI coding-assistant use", check = "Factor scores"),
+  boot_diff(fs, "F1_code", "F2_context", "trust")          |> mutate(role = "Supplementary", correlate = "Trust (author-ranked)", check = "Factor scores"),
+  boot_diff(fs, "F1_code", "F2_context", "complex")        |> mutate(role = "Supplementary", correlate = "AI handles complex tasks", check = "Factor scores"),
+  boot_diff(no_sl, "F1_code", "F2_context", "freq_coding_ai") |> mutate(role = "Supplementary", correlate = "AI coding-assistant use", check = "Uniform responses removed"),
+  boot_diff(fs, "S1_code", "S2_context", "freq_coding_ai") |> mutate(role = "Supplementary", correlate = "AI coding-assistant use", check = "Simple item means")) |>
+  relocate(role, correlate, check)
+write_csv(res, file.path(TAB, "t6_rq3_associations.csv"))
+res |> mutate(across(where(is.double), \(x) round(x, 3)))
+use <- res |> filter(role == "Main")
+```
+
+## 3. Trust in AI output (categorical): group means and η²
+
+η² = between-category sum of squares / total sum of squares of a factor score: the share of score variance associated with the trust categories. It is descriptive; the η² of the two factors are **not** tested against each other.
+
+```{r trust}
+grp <- function(var, labs) {
+  fs |> filter(!is.na(.data[[var]])) |>
+    pivot_longer(c(F1_code, F2_context), names_to = "factor", values_to = "score") |>
+    group_by(level = .data[[var]], factor) |>
+    summarise(n = n(), mean = mean(score), se = sd(score) / sqrt(n()), .groups = "drop") |>
+    mutate(lo = mean - qt(.975, n - 1) * se, hi = mean + qt(.975, n - 1) * se,
+           level_lab = factor(labs[level], levels = labs))
+}
+eta2 <- function(var) {
+  dd <- fs |> filter(!is.na(.data[[var]]))
+  sapply(c(F1_code = "F1_code", F2_context = "F2_context"), function(f) {
+    y <- dd[[f]]; g <- factor(dd[[var]]); m <- tapply(y, g, mean); nn <- tapply(y, g, length)
+    sum(nn * (m - mean(y))^2) / sum((y - mean(y))^2)
+  })
+}
+g_trust <- grp("trust", TRUST_LAB); g_freq <- grp("freq_coding_ai", FREQ_LAB)
+e_trust <- eta2("trust"); e_freq <- eta2("freq_coding_ai")
+gtab <- bind_rows(g_trust |> mutate(correlate = "Trust in AI output (categorical)"),
+                  g_freq |> mutate(correlate = "AI coding-assistant use")) |>
+  select(correlate, level = level_lab, factor, n, mean, lo, hi)
+write_csv(gtab, file.path(TAB, "t5_group_means.csv"))
+etab <- tibble(correlate = c("Trust in AI output (categorical)", "AI coding-assistant use"),
+               n = c(sum(!is.na(fs$trust)), sum(!is.na(fs$freq_coding_ai))),
+               eta2_F1 = c(e_trust["F1_code"], e_freq["F1_code"]), eta2_F2 = c(e_trust["F2_context"], e_freq["F2_context"]))
+write_csv(etab, file.path(TAB, "t8_eta_squared.csv"))
+gtab |> filter(correlate != "AI coding-assistant use") |> mutate(across(c(mean, lo, hi), \(x) round(x, 2)))
+etab |> mutate(across(starts_with("eta"), \(x) round(x, 3)))
+```
+
+```{r fig09-rq3, fig.width=7.2, fig.height=2.5}
+FLAB <- c(F1_code = "F1 code production", F2_context = "F2 context & communication")
+# (a) usage: the two coefficients and their paired difference
+ua <- tibble(row = factor(c("ρ with F1", "ρ with F2", "ρ(F1) − ρ(F2)"), levels = rev(c("ρ with F1", "ρ with F2", "ρ(F1) − ρ(F2)"))),
+             est = c(use$rho_F1, use$rho_F2, use$diff), lo = c(use$F1_lo, use$F2_lo, use$diff_lo), hi = c(use$F1_hi, use$F2_hi, use$diff_hi),
+             col = c(F1_COL, F2_COL, TEXT))
+pa9 <- ggplot(ua, aes(est, row)) +
+  geom_vline(xintercept = 0, colour = TEXT2, linewidth = 0.3) +
+  geom_errorbarh(aes(xmin = lo, xmax = hi, colour = I(col)), height = 0, linewidth = 0.6) +
+  geom_point(aes(colour = I(col)), size = 1.5) +
+  geom_text(aes(x = hi + 0.015, label = ifelse(grepl("−", row), sub("0\\.", ".", sprintf("%+.2f", est)), sub("^0", "", sprintf("%.2f", est)))), hjust = 0, size = 5.5 * PT, family = FONT, colour = TEXT) +
+  scale_x_continuous(limits = c(0, 0.5), breaks = seq(0, 0.5, 0.1), labels = c("0", ".10", ".20", ".30", ".40", ".50")) +
+  labs(x = "Spearman ρ (95% paired bootstrap interval)", y = NULL, tag = "a",
+       subtitle = sprintf("AI coding-assistant use (n = %s)", format(use$n, big.mark = ","))) +
+  theme_pub() + theme(axis.ticks.y = element_blank(), plot.subtitle = element_text(size = 6.5, face = "bold"))
+# (b) trust: category means with 95% t-intervals, factors side by side
+nlab <- g_trust |> distinct(level_lab, n)
+pb9 <- ggplot(g_trust, aes(level_lab, mean, colour = factor)) +
+  geom_hline(yintercept = 0, colour = GRID, linewidth = 0.3) +
+  geom_errorbar(aes(ymin = lo, ymax = hi), width = 0, linewidth = 0.6, position = position_dodge(0.4)) +
+  geom_point(size = 1.5, position = position_dodge(0.4)) +
+  geom_text(data = nlab, aes(level_lab, -1.38, label = paste0("n = ", trimws(format(n, big.mark = ",")))), inherit.aes = FALSE,
+            size = 5 * PT, family = FONT, colour = TEXT2) +
+  scale_colour_manual(values = c(F1_code = F1_COL, F2_context = F2_COL),
+                      labels = c(F1_code = sprintf("F1 code production (η² = %.2f)", e_trust["F1_code"]),
+                                 F2_context = sprintf("F2 context & communication (η² = %.2f)", e_trust["F2_context"])), name = NULL) +
+  scale_y_continuous(limits = c(-1.45, 1.15), breaks = seq(-1, 1, 0.5)) +
+  scale_x_discrete(labels = \(x) stringr::str_wrap(x, 13)) +
+  labs(x = NULL, y = "Mean factor score (0 = EFA-sample mean)", tag = "b",
+       subtitle = sprintf("Trust in AI output, five categories (n = %s)", format(sum(g_trust$n) / 2, big.mark = ","))) +
+  theme_pub() + theme(legend.position = "top", legend.justification = "left", legend.margin = margin(0, 0, -2, 0, "mm"),
+                      plot.subtitle = element_text(size = 6.5, face = "bold"))
+p9 <- pa9 + pb9 + plot_layout(widths = c(1, 1.75))
+save_pub(p9, "fig09_rq3_difference", 183, 64,
+         values = bind_rows(ua |> select(-col) |> mutate(part = "a: usage, Spearman", row = as.character(row)),
+                            g_trust |> transmute(part = "b: trust group means", row = paste(level_lab, factor), est = mean, lo, hi, n)))
+p9
+```
+
+**Figure 9.** *Both factor scores rise with AI coding-assistant use and differ across trust categories, with larger differences for code-production usefulness (F1).* (a) Spearman correlations of each factor score with AI coding-assistant use (monthly or less, weekly, daily) and their paired difference; intervals: 95% percentiles of 2,000 paired bootstrap resamples. (b) Mean factor score in each trust category (0 = EFA-sample mean), with 95% t-intervals; η² = share of score variance associated with the trust categories (descriptive; the two η² are not tested against each other). Categories are shown in the author-defined ranking for readability but analysed as unordered. All intervals are conditional on the estimated factor scores; associations are observational. EFA sample. Source: Stack Overflow Developer Survey 2026.
+
+```{r figS4-supplementary, fig.width=7.2, fig.height=2.4}
+nf <- g_freq |> distinct(level_lab, n)
+ps_a <- ggplot(g_freq, aes(level_lab, mean, colour = factor)) +
+  geom_hline(yintercept = 0, colour = GRID, linewidth = 0.3) +
+  geom_errorbar(aes(ymin = lo, ymax = hi), width = 0, linewidth = 0.6, position = position_dodge(0.35)) +
+  geom_point(size = 1.4, position = position_dodge(0.35)) +
+  geom_text(data = nf, aes(level_lab, -1.42, label = paste0("n = ", trimws(format(n, big.mark = ",")))), inherit.aes = FALSE,
+            size = 5 * PT, family = FONT, colour = TEXT2) +
+  scale_colour_manual(values = c(F1_code = F1_COL, F2_context = F2_COL), labels = FLAB, name = NULL) +
+  scale_y_continuous(limits = c(-1.5, 1.0), breaks = seq(-1.5, 1, 0.5)) +
+  labs(x = "AI coding-assistant use", y = "Mean factor score (0 = EFA-sample mean)", tag = "a") +
+  theme_pub() + theme(legend.position = "top", legend.justification = "left", legend.margin = margin(0, 0, -2, 0, "mm"))
+CHK <- c("Factor scores" = "", "Uniform responses removed" = " · no uniform resp.", "Simple item means" = " · item means")
+rs <- res |> mutate(row = paste0(correlate, CHK[check]), main = role == "Main") |>
+  mutate(row = factor(row, levels = rev(row)))
+ps_b <- ggplot(rs, aes(diff, row)) +
+  geom_vline(xintercept = 0, colour = TEXT, linewidth = 0.4) +
+  geom_errorbarh(aes(xmin = diff_lo, xmax = diff_hi), height = 0, linewidth = 0.5, colour = TEXT) +
+  geom_point(aes(shape = main), size = 1.4, colour = TEXT, fill = "white", stroke = 0.5) +
+  geom_text(aes(x = diff_hi + 0.006, label = sprintf("%+.2f", diff)), hjust = 0, size = 5.5 * PT, family = FONT) +
+  scale_shape_manual(values = c(`TRUE` = 16, `FALSE` = 21), guide = "none") +
+  scale_x_continuous(limits = c(-0.02, 0.19), breaks = c(0, 0.05, 0.10, 0.15), labels = c("0", ".05", ".10", ".15")) +
+  labs(x = "ρ(F1) − ρ(F2) (95% paired bootstrap interval)", y = NULL, tag = "b") + theme_pub() + theme(axis.ticks.y = element_blank())
+pS4 <- ps_a + ps_b + plot_layout(widths = c(1, 1.3))
+save_pub(pS4, "figS4_scores_by_group", 183, 62, values = bind_rows(g_freq |> mutate(part = "a"), res |> mutate(part = "b")))
+pS4
+```
+
+**Figure S4.** *Supplementary analyses point in the same direction as the main RQ3 results.* (a) Mean factor scores by AI coding-assistant use with 95% t-intervals. (b) ρ(F1) − ρ(F2) for the main usage analysis (filled) and supplementary analyses (open): trust with the author-defined ranking, *AI handles complex tasks*, uniform responses removed, and simple item means instead of factor scores; 95% paired bootstrap intervals conditional on the estimated scores. Source: Stack Overflow Developer Survey 2026.
+
+## 4. Reading the evidence (RQ3)
+
+```{r inline, include=FALSE}
+sup <- res |> filter(role == "Supplementary")
+gt <- function(lev, f) g_trust |> filter(level == lev, factor == f) |> pull(mean)
+```
+
+| Step | Evidence and analytical response |
+|---|---|
+| **Describe** | For AI coding-assistant use (n = `r format(use$n, big.mark = ",")`), ρ = `r sprintf("%.2f", use$rho_F1)` with F1 and `r sprintf("%.2f", use$rho_F2)` with F2; the difference is `r sprintf("%+.2f [%+.2f, %+.2f]", use$diff, use$diff_lo, use$diff_hi)`. Across trust categories (n = `r format(sum(!is.na(fs$trust)), big.mark = ",")`), mean F1 runs from `r sprintf("%.2f", gt(1, "F1_code"))` (*not for most tasks*) to `r sprintf("%.2f", gt(5, "F1_code"))` (*many tasks incl. important*), mean F2 from `r sprintf("%.2f", gt(1, "F2_context"))` to `r sprintf("%.2f", gt(5, "F2_context"))`; η² = `r sprintf("%.2f", e_trust["F1_code"])` for F1 and `r sprintf("%.2f", e_trust["F2_context"])` for F2. |
+| **Notice** | Both factor scores are higher among more frequent users and differ across trust categories. The association with usage is larger for F1 (interval excludes zero), and the trust categories account for a larger share of F1 than of F2 variance; the latter is descriptive and not tested. Supplementary analyses give differences of `r sprintf("%+.2f to %+.2f", min(sup$diff), max(sup$diff))`. |
+| **Limit** | Observational, cross-sectional associations in the EFA sample; no causal direction. Intervals are conditional on the estimated scores. The frequency item asks about *coding* assistants, which may partly explain its stronger link with F1. Trust has no questionnaire order, so the ranked analysis is only supplementary. Differences are modest in size. |
+| **Check next** | Treat RQ3 as supplementary information on whether distinguishing the two dimensions may be practically informative, not as validation of the factor structure. Future surveys could add a frequency item for general AI chat tools and more context-task items. |
+
+**RQ3 answer.** Both factor scores are positively associated with AI coding-assistant use and differ across trust categories. The association with use is larger for code-production usefulness (Δρ = `r sprintf("%+.2f", use$diff)`, 95% interval excluding zero), and trust categories account for a larger share of code-production score variance (η² `r sprintf("%.2f", e_trust["F1_code"])` vs `r sprintf("%.2f", e_trust["F2_context"])`, descriptive). This is supplementary evidence that distinguishing the two dimensions may be practically informative.
+
+## 5. Answer to the overarching question
+
+| RQ | Evidence | Finding |
+|---|---|---|
+| RQ1 | Figures 1, 2, 4, 5 | Usefulness ratings differ by task (Implementation 79% vs Communication 42% useful); all ratings correlate positively; Design and Architecture exploration correlate with both task groups. |
+| RQ2 | Figures 3, 6, 7, 8 | Retention criteria disagree; two correlated factors (Φ ≈ 0.69), code production and context & communication, give an interpretable, parsimonious representation; the loading pattern is similar across the tested conditions. |
+| RQ3 | Figure 9, Figure S4 | Both factor scores rise with AI use and differ across trust categories, more for the code-production factor. |
+
+**One verdict or many?** The findings support an interpretable two-factor representation of perceived AI usefulness within the EFA sample, despite disagreement among factor-retention criteria. The two factors are characterised by code-production tasks and context-and-communication tasks, respectively, while sharing a substantial common tendency. Their associations with AI coding-assistant usage and trust provide supplementary evidence that distinguishing these dimensions may be practically informative. These findings remain exploratory and concern self-reported perceptions rather than objective AI effectiveness.
+
+## 6. Reproducibility
+
+```{r session}
+cat("Bootstrap resamples:", B, "| seed: 2026\n"); sessionInfo()
+```

@@ -1,0 +1,6 @@
+check,value,rule
+Kaiser–Meyer–Olkin (overall MSA),0.89,> 0.80 = meritorious
+Lowest item MSA,0.86 (Debugging/refactoring),> 0.50
+Bartlett's test χ² (df),20703 (21),approximate with polychoric input
+Bartlett p-value,<2e-16,< .05: correlations not all zero (approximate; near-certain with large n)
+Polychoric r: min – max,0.37 – 0.66,

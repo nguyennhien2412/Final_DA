@@ -1,0 +1,13 @@
+variable,source,meaning,coding
+design,AIImpact_1,Design,"1 Not useful, 2 No strong opinion, 3 Useful, 4 Very useful; NA = Not applicable or no answer"
+implementation,AIImpact_2,Implementation,"1 Not useful, 2 No strong opinion, 3 Useful, 4 Very useful; NA = Not applicable or no answer"
+review,AIImpact_3,Review,"1 Not useful, 2 No strong opinion, 3 Useful, 4 Very useful; NA = Not applicable or no answer"
+debugging,AIImpact_4,Debugging/refactoring,"1 Not useful, 2 No strong opinion, 3 Useful, 4 Very useful; NA = Not applicable or no answer"
+documentation,AIImpact_5,Documentation,"1 Not useful, 2 No strong opinion, 3 Useful, 4 Very useful; NA = Not applicable or no answer"
+architecture,AIImpact_6,Architecture exploration,"1 Not useful, 2 No strong opinion, 3 Useful, 4 Very useful; NA = Not applicable or no answer"
+communication,AIImpact_7,Communication,"1 Not useful, 2 No strong opinion, 3 Useful, 4 Very useful; NA = Not applicable or no answer"
+freq_coding_ai,AIFreq_1,Use of AI coding assistants/agents,"1 Monthly or less, 2 Weekly, 3 Daily"
+trust,AITrust,Trust in AI output (categorical; numeric codes = author-defined ranking used only in a supplementary analysis),1 Not for most tasks … 5 Many tasks incl. important decisions; NA = Not sure
+complex,AIComplex,AI handles complex tasks,1 Very poor … 5 Very well; NA = don't know
+straightliner,derived,Uniform response: same scale point on all 7 tasks (not assumed to be low quality),TRUE/FALSE
+efa_complete,derived,All 7 tasks rated on the scale,TRUE/FALSE

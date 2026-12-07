@@ -1,0 +1,4 @@
+data/raw/survey_results_public.csv
+data/raw/survey_results_public.csv.gz
+.ipynb_checkpoints/
+*.Rhistory
